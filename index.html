@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia Bíblica - Lini Torres</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .font-serif { font-family: 'Cinzel', serif; }
+        body { font-family: 'Montserrat', sans-serif; background-color: #FDF6F0; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback } = React;
+
+        const QUESTIONS = [
+            { "book": "SALMOS", "question": "Cuál es el capítulo más corto de toda la Biblia?", "options": ["Salmos 23", "Salmos 117", "Salmos 1", "Salmos 150"], "correct": 1 },
+            { "book": "MATEO", "question": "Cuántas veces dijo Jesús que debemos perdonar a nuestro hermano?", "options": ["7 veces", "12 veces", "70 veces 7", "Siempre"], "correct": 2 },
+            { "book": "PROVERBIOS", "question": "Según Proverbios, qué es mejor que el oro fino?", "options": ["La plata", "La sabiduría", "La fama", "La fuerza"], "correct": 1 },
+            { "book": "JUAN", "question": "Cuál fue el primer milagro de Jesús registrado en este evangelio?", "options": ["Caminar sobre el agua", "Sanar a un ciego", "Multiplicar los panes", "Convertir el agua en vino"], "correct": 3 },
+            { "book": "MARCOS", "question": "Quién preparó el camino para Jesús en el desierto?", "options": ["Juan el Bautista", "Elías", "Moisés", "Pedro"], "correct": 0 },
+            { "book": "LUCAS", "question": "En qué ciudad nació Jesús?", "options": ["Nazaret", "Jerusalén", "Belén", "Jericó"], "correct": 2 },
+            { "book": "SALMOS", "question": "Qué dice el Salmo 23 que es el Señor?", "options": ["Mi roca", "Mi pastor", "Mi escudo", "Mi luz"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Quién es el autor principal de la mayoría de los Proverbios?", "options": ["David", "Salomón", "Ezequías", "Moisés"], "correct": 1 },
+            { "book": "MATEO", "question": "Cómo se llama el monte donde Jesús dio su sermón más famoso?", "options": ["Monte Sinaí", "Monte Carmelo", "Monte de las Bienaventuranzas", "Monte Olivar"], "correct": 2 },
+            { "book": "JUAN", "question": "A quién resucitó Jesús en Betania?", "options": ["Lázaro", "La hija de Jairo", "El hijo de la viuda", "Pedro"], "correct": 0 },
+            { "book": "LUCAS", "question": "Cuál era la profesión de Lucas antes de seguir a Cristo?", "options": ["Pescador", "Cobrador de impuestos", "Médico", "Carpintero"], "correct": 2 },
+            { "book": "MARCOS", "question": "Qué animal apareció cuando Jesús fue bautizado?", "options": ["Un cordero", "Una paloma", "Un águila", "Un león"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Qué le sucede al que guarda su boca y su lengua?", "options": ["Es respetado", "Guarda su alma de angustias", "Se vuelve rico", "Encuentra amigos"], "correct": 1 },
+            { "book": "SALMOS", "question": "Cuál es el tema principal del Salmo 150?", "options": ["El arrepentimiento", "La creación", "La alabanza a Dios", "La guerra"], "correct": 2 },
+            { "book": "MATEO", "question": "Quién traicionó a Jesús por treinta piezas de plata?", "options": ["Pedro", "Judas Iscariote", "Tomás", "Santiago"], "correct": 1 },
+            { "book": "JUAN", "question": "Con qué mujer habló Jesús junto al pozo?", "options": ["María Magdalena", "Marta", "La mujer samaritana", "La mujer cananea"], "correct": 2 },
+            { "book": "LUCAS", "question": "Quién visitó a María para anunciarle el nacimiento de Jesús?", "options": ["El ángel Gabriel", "El ángel Miguel", "Un profeta", "Los reyes magos"], "correct": 0 },
+            { "book": "PROVERBIOS", "question": "Hacia dónde debe mirar el perezoso para aprender?", "options": ["Al cielo", "A la hormiga", "A las aves", "A los sabios"], "correct": 1 },
+            { "book": "SALMOS", "question": "Lámpara es a mis pies tu palabra, y ___ a mi camino?", "options": ["Guía", "Fuerza", "Lumbrera", "Paz"], "correct": 2 },
+            { "book": "MARCOS", "question": "Cuál era el oficio de Pedro y Andrés?", "options": ["Carpinteros", "Pastores", "Pescadores", "Escribas"], "correct": 2 },
+            { "book": "MATEO", "question": "Cuántas personas alimentó Jesús con cinco panes y dos peces?", "options": ["3,000 hombres", "5,000 hombres", "10,000 personas", "1,000 hombres"], "correct": 1 },
+            { "book": "JUAN", "question": "Quién vino a ver a Jesús de noche?", "options": ["Pilato", "Nicodemo", "Caifás", "Herodes"], "correct": 1 },
+            { "book": "LUCAS", "question": "Cuál es la parábola del hijo que se fue de casa y regresó?", "options": ["El sembrador", "La oveja perdida", "El hijo pródigo", "El buen samaritano"], "correct": 2 },
+            { "book": "PROVERBIOS", "question": "Qué responde la blanda respuesta ante la ira?", "options": ["Aumenta el pleito", "Quita la ira", "Causa tristeza", "No hace nada"], "correct": 1 },
+            { "book": "SALMOS", "question": "Quién escribió el Salmo 51 tras su pecado con Betsabé?", "options": ["Salomón", "Moisés", "David", "Asaf"], "correct": 2 },
+            { "book": "MATEO", "question": "Qué regalo NO llevaron los magos al niño Jesús?", "options": ["Oro", "Incienso", "Mirra", "Diamantes"], "correct": 3 },
+            { "book": "JUAN", "question": "Cómo llamó Juan el Bautista a Jesús cuando lo vio venir?", "options": ["El Rey de Reyes", "El Cordero de Dios", "El Mesías esperado", "El Hijo de David"], "correct": 1 },
+            { "book": "MARCOS", "question": "Qué le dijo Jesús a la tormenta en el mar?", "options": ["¡Cálmate!", "¡Silencio!", "¡Calla, enmudece!", "¡Paz a todos!"], "correct": 2 },
+            { "book": "LUCAS", "question": "Quién era el cobrador de impuestos que se subió a un árbol para ver a Jesús?", "options": ["Mateo", "Zaqueo", "Bartimeo", "Cornelio"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Qué precede a la caída según Proverbios 16?", "options": ["La pereza", "La soberbia", "La pobreza", "El sueño"], "correct": 1 },
+            { "book": "SALMOS", "question": "A quién pertenecen la tierra y su plenitud?", "options": ["A los hombres", "A los reyes", "A Jehová", "A Israel"], "correct": 2 },
+            { "book": "MATEO", "question": "Sobre qué ciudad lloró Jesús?", "options": ["Nazaret", "Jericó", "Jerusalén", "Capernaúm"], "correct": 2 },
+            { "book": "JUAN", "question": "Quién dudó de la resurrección de Jesús hasta que tocó sus heridas?", "options": ["Pedro", "Juan", "Tomás", "Felipe"], "correct": 2 },
+            { "book": "LUCAS", "question": "A qué edad fue Jesús llevado al templo y se quedó hablando con los maestros?", "options": ["10 años", "12 años", "15 años", "30 años"], "correct": 1 },
+            { "book": "MARCOS", "question": "Cómo se llamaba el ciego que gritaba 'Hijo de David, ten misericordia de mí'?", "options": ["Bartimeo", "Zaqueo", "Lázaro", "Malco"], "correct": 0 },
+            { "book": "PROVERBIOS", "question": "Un amigo ama en todo tiempo, pero para qué tiempo nace el hermano?", "options": ["Para la alegría", "Para la angustia", "Para la vejez", "Para el consejo"], "correct": 1 },
+            { "book": "SALMOS", "question": "Qué animal brama por las corrientes de las aguas en el Salmo 42?", "options": ["El león", "La oveja", "El ciervo", "El águila"], "correct": 2 },
+            { "book": "MATEO", "question": "Cuál es el primer libro del Nuevo Testamento?", "options": ["Génesis", "Marcos", "Mateo", "Juan"], "correct": 2 },
+            { "book": "JUAN", "question": "Quién es el Consolador que Jesús prometió enviar?", "options": ["El Espíritu Santo", "Pedro", "Un ángel", "Elías"], "correct": 0 },
+            { "book": "LUCAS", "question": "Cuál era el nombre del padre de Juan el Bautista?", "options": ["José", "Zacarías", "Simeón", "Leví"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Qué es la mujer virtuosa para su marido?", "options": ["Su alegría", "Su corona", "Su riqueza", "Su descanso"], "correct": 1 },
+            { "book": "SALMOS", "question": "Dónde habitará el que habita al abrigo del Altísimo?", "options": ["En el cielo", "Bajo la sombra del Omnipotente", "En el templo", "En paz"], "correct": 1 },
+            { "book": "MARCOS", "question": "Quién ayudó a Jesús a cargar la cruz?", "options": ["Pedro", "Simón de Cirene", "José de Arimatea", "Juan"], "correct": 1 },
+            { "book": "MATEO", "question": "Qué dijo Jesús que somos nosotros respecto al mundo?", "options": ["El agua y el pan", "La luz y la sal", "El camino y la verdad", "Los siervos"], "correct": 1 },
+            { "book": "JUAN", "question": "Cuántas veces negó Pedro a Jesús?", "options": ["1 vez", "2 veces", "3 veces", "7 veces"], "correct": 2 },
+            { "book": "LUCAS", "question": "En qué río fue bautizado Jesús?", "options": ["Río Nilo", "Río Jordán", "Río Éufrates", "Río Tigris"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Cómo es el camino de los impíos?", "options": ["Como la luz", "Como la oscuridad", "Fácil", "Largo"], "correct": 1 },
+            { "book": "SALMOS", "question": "Quién es el Rey de Gloria según el Salmo 24?", "options": ["David", "Jehová de los ejércitos", "El Mesías", "Israel"], "correct": 1 },
+            { "book": "MATEO", "question": "A quiénes llamó Jesús 'pescadores de hombres'?", "options": ["A los escribas", "A Pedro y Andrés", "A los fariseos", "A los magos"], "correct": 1 },
+            { "book": "JUAN", "question": "Cuál es el mandamiento nuevo que dio Jesús?", "options": ["No matarás", "Amarás a Dios", "Que os améis unos a otros", "Honra a tus padres"], "correct": 2 },
+            { "book": "LUCAS", "question": "Quién fue el hombre que pidió el cuerpo de Jesús para sepultarlo?", "options": ["Nicodemo", "José de Arimatea", "Lázaro", "Simón"], "correct": 1 },
+            { "book": "MARCOS", "question": "Cuál fue el primer apóstol en reconocer a Jesús como el Cristo?", "options": ["Juan", "Jacobo", "Pedro", "Andrés"], "correct": 2 },
+            { "book": "PROVERBIOS", "question": "Qué tipo de hijo alegra al padre?", "options": ["El rico", "El fuerte", "El sabio", "El valiente"], "correct": 2 },
+            { "book": "SALMOS", "question": "Qué dice el Salmo 119:105 sobre la Palabra de Dios?", "options": ["Es un escudo", "Es lumbrera a mi camino", "Es una espada", "Es una roca"], "correct": 1 },
+            { "book": "MATEO", "question": "Cuál es el nombre del monte donde Jesús fue transfigurado?", "options": ["Monte Sinaí", "Monte Horeb", "Monte Hermón", "Monte Tabor"], "correct": 3 },
+            { "book": "JUAN", "question": "Quién fue el primero en ver a Jesús resucitado en este evangelio?", "options": ["Pedro", "Juan", "María Magdalena", "Marta"], "correct": 2 },
+            { "book": "LUCAS", "question": "Cómo se llamaba la prima de María, madre de Juan el Bautista?", "options": ["Ana", "Elisabet", "Marta", "Rut"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Qué dice Proverbios sobre el que presta dinero al pobre?", "options": ["Se vuelve pobre", "Le presta a Jehová", "Es un necio", "Pierde su dinero"], "correct": 1 },
+            { "book": "SALMOS", "question": "Cuántas veces al día decía el salmista que alababa a Dios?", "options": ["3 veces", "5 veces", "7 veces", "12 veces"], "correct": 2 },
+            { "book": "MARCOS", "question": "Qué idioma habló Jesús al decir 'Talita cumi'?", "options": ["Griego", "Latín", "Hebreo", "Arameo"], "correct": 3 },
+            { "book": "MATEO", "question": "Cómo llamó Jesús a los escribas y fariseos?", "options": ["Santos", "Hipócritas", "Amigos", "Maestros"], "correct": 1 },
+            { "book": "JUAN", "question": "Qué dijo Jesús que era necesario hacer para ver el reino de Dios?", "options": ["Bautizarse", "Nacer de nuevo", "Hacer buenas obras", "Ayunar"], "correct": 1 },
+            { "book": "LUCAS", "question": "Cuál fue el primer nombre mencionado en la genealogía de Jesús en Lucas?", "options": ["Adán", "Abrahán", "David", "José"], "correct": 3 },
+            { "book": "PROVERBIOS", "question": "Qué es la corona de los ancianos?", "options": ["La riqueza", "Los nietos", "La sabiduría", "La barba"], "correct": 1 },
+            { "book": "SALMOS", "question": "Con qué instrumento NO se menciona alabar a Dios en el Salmo 150?", "options": ["Bocina", "Salterio", "Flauta", "Tamboril"], "correct": 2 },
+            { "book": "MATEO", "question": "Quién fue el profeta que anunció que una virgen concebiría?", "options": ["Jeremías", "Ezequiel", "Isaías", "Daniel"], "correct": 2 },
+            { "book": "JUAN", "question": "En qué lugar ocurrió la multiplicación de los panes y peces?", "options": ["Betsaida", "Caná", "Jerusalén", "Nazaret"], "correct": 0 },
+            { "book": "MARCOS", "question": "A quiénes llamó Jesús 'Boanerges' (Hijos del trueno)?", "options": ["Pedro y Andrés", "Jacobo y Juan", "Felipe y Bartolomé", "Tomás y Mateo"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Qué dice Proverbios sobre el hierro?", "options": ["Se oxida", "Es pesado", "Hierro con hierro se aguza", "Es fuerte"], "correct": 2 },
+            { "book": "SALMOS", "question": "Quién dijo: 'Crea en mí, oh Dios, un corazón limpio'?", "options": ["Salomón", "Moisés", "David", "Asaf"], "correct": 2 },
+            { "book": "LUCAS", "question": "Quién era el rey de Judea cuando nació Jesús?", "options": ["César Augusto", "Herodes el Grande", "Poncio Pilato", "Arquelao"], "correct": 1 },
+            { "book": "MATEO", "question": "Cuál es la 'Regla de Oro' que enseñó Jesús?", "options": ["Ojo por ojo", "No matarás", "Haced con otros lo que queráis que hagan con vosotros", "Amad a vuestros enemigos"], "correct": 2 },
+            { "book": "JUAN", "question": "Quién fue el discípulo amado que se reclinó sobre el pecho de Jesús?", "options": ["Pedro", "Jacobo", "Juan", "Andrés"], "correct": 2 },
+            { "book": "PROVERBIOS", "question": "A qué se compara la lengua en Proverbios?", "options": ["A un fuego", "A la plata escogida", "A una espada", "A un río"], "correct": 1 },
+            { "book": "SALMOS", "question": "Qué dice el Salmo 1 sobre el hombre que no anda en consejo de malos?", "options": ["Será rico", "Será bienaventurado", "Será fuerte", "Será rey"], "correct": 1 },
+            { "book": "MARCOS", "question": "Cuántas canastas de sobras quedaron tras alimentar a los 4,000?", "options": ["12 canastas", "7 canastas", "3 canastas", "10 canastas"], "correct": 1 },
+            { "book": "LUCAS", "question": "A qué seguidor de Jesús se le apareció él en el camino a Emaús?", "options": ["Pedro", "Cleofas", "Juan", "Zaqueo"], "correct": 1 },
+            { "book": "MATEO", "question": "Cuál es el mandamiento más grande de la ley según Jesús?", "options": ["No robarás", "Amarás a tu prójimo", "Amarás al Señor tu Dios", "Honra a tus padres"], "correct": 2 },
+            { "book": "JUAN", "question": "Qué título puso Pilato sobre la cruz de Jesús?", "options": ["Hijo de Dios", "Rey de Israel", "Jesús Nazareno, Rey de los Judíos", "El Profeta de Nazaret"], "correct": 2 },
+            { "book": "PROVERBIOS", "question": "Qué es el buen nombre según Proverbios 22?", "options": ["Mejor que las muchas riquezas", "Imposible de obtener", "Solo para los reyes", "Cosa de orgullo"], "correct": 0 },
+            { "book": "SALMOS", "question": "Cómo se describe a Dios en el Salmo 18:2?", "options": ["Un gigante", "Roca mía y castillo mío", "Un fuego", "Un juez"], "correct": 1 },
+            { "book": "MARCOS", "question": "Qué le sucedió a la higuera que Jesús maldijo?", "options": ["Dio mucho fruto", "Se secó desde las raíces", "Creció más", "Fue cortada"], "correct": 1 },
+            { "book": "LUCAS", "question": "Qué dijo el ladrón arrepentido en la cruz?", "options": ["Sálvame", "Acuérdate de mí cuando vengas en tu reino", "Perdóname", "Bájame de aquí"], "correct": 1 },
+            { "book": "MATEO", "question": "Cuál fue el último encargo de Jesús a sus discípulos?", "options": ["Id y haced discípulos a todas las naciones", "Quedaos en Jerusalén", "Construid iglesias", "Escribid libros"], "correct": 0 },
+            { "book": "JUAN", "question": "Quién dijo: 'He aquí el Cordero de Dios'?", "options": ["Pedro", "Andrés", "Juan el Bautista", "Nicodemo"], "correct": 2 },
+            { "book": "PROVERBIOS", "question": "Qué dice Proverbios sobre el que encuentra esposa?", "options": ["Encuentra el bien", "Encuentra problemas", "Se vuelve sabio", "Gasta su dinero"], "correct": 0 },
+            { "book": "SALMOS", "question": "Cómo clama el alma por Dios en el Salmo 42?", "options": ["Como un león", "Como el ciervo brama por las corrientes", "Como un niño", "Como un guerrero"], "correct": 1 },
+            { "book": "MARCOS", "question": "Cuál fue la última frase de Jesús antes de morir en Marcos?", "options": ["Padre, perdónalos", "Tengo sed", "Dios mío, Dios mío, por qué me has desamparado?", "Consumado es"], "correct": 2 },
+            { "book": "LUCAS", "question": "Quiénes fueron los primeros en recibir el anuncio del nacimiento de Jesús?", "options": ["Los reyes magos", "Los pastores", "Los escribas", "Los sacerdotes"], "correct": 1 },
+            { "book": "MATEO", "question": "Qué buscaban los magos de Oriente?", "options": ["Especias", "Al Rey de los Judíos", "Comercio", "Estrellas"], "correct": 1 },
+            { "book": "JUAN", "question": "Cuál es el 'pan de vida'?", "options": ["El maná", "Jesús", "Las Escrituras", "La oración"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Qué es la boca del necio?", "options": ["Su gloria", "Su perdición", "Su riqueza", "Su defensa"], "correct": 1 },
+            { "book": "SALMOS", "question": "Quién es el autor de 'Los cielos cuentan la gloria de Dios'?", "options": ["Moisés", "Salomón", "David", "Asaf"], "correct": 2 },
+            { "book": "LUCAS", "question": "Cómo se llamaba la ciudad donde resucitó el hijo de la viuda?", "options": ["Naín", "Nazaret", "Jericó", "Belén"], "correct": 0 },
+            { "book": "MATEO", "question": "En qué idioma está escrita originalmente la mayor parte del Nuevo Testamento?", "options": ["Hebreo", "Latín", "Griego", "Arameo"], "correct": 2 },
+            { "book": "JUAN", "question": "Quién sacó a Jesús de la tumba?", "options": ["Los ángeles", "Nadie, resucitó", "Pedro y Juan", "María"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Qué es la envidia en los huesos?", "options": ["Fortaleza", "Podredumbre", "Calcio", "Nada"], "correct": 1 },
+            { "book": "SALMOS", "question": "Cuál es el 'Salmo de Protección' más conocido?", "options": ["Salmo 1", "Salmo 23", "Salmo 91", "Salmo 150"], "correct": 2 },
+            { "book": "MARCOS", "question": "Quién era el sumo sacerdote cuando Jesús fue arrestado?", "options": ["Anás", "Caifás", "Pilato", "Herodes"], "correct": 1 },
+            { "book": "MATEO", "question": "Quién fue el rey que quiso matar al niño Jesús?", "options": ["César", "Herodes", "Agripa", "Felipe"], "correct": 1 },
+            { "book": "JUAN", "question": "Qué usó Jesús para lavar los pies de los discípulos?", "options": ["Vino", "Aceite", "Agua", "Perfume"], "correct": 2 },
+            { "book": "LUCAS", "question": "Cuál era el nombre del ángel que habló con Zacarías?", "options": ["Miguel", "Gabriel", "Rafael", "Uriel"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Qué dice Proverbios sobre el que ahorra el castigo?", "options": ["Ama a su hijo", "Odia a su hijo", "Es sabio", "Es rico"], "correct": 1 },
+            { "book": "SALMOS", "question": "De qué está llena la tierra según el Salmo 33?", "options": ["De hombres", "De la misericordia de Jehová", "De pecado", "De agua"], "correct": 1 },
+            { "book": "MATEO", "question": "Cómo debemos orar según el ejemplo de Jesús?", "options": ["Con el Ave María", "Con el Padre Nuestro", "En silencio siempre", "Solo en el templo"], "correct": 1 },
+            { "book": "JUAN", "question": "Quién dijo: 'Señor, a quién iremos? Tú tienes palabras de vida eterna'?", "options": ["Juan", "Tomás", "Simón Pedro", "Felipe"], "correct": 2 },
+            { "book": "LUCAS", "question": "Qué hizo Jesús a los 8 días de nacido?", "options": ["Caminar", "Fue circuncidado", "Habló", "Fue a Egipto"], "correct": 1 },
+            { "book": "MARCOS", "question": "Quiénes estaban con Jesús en el Monte de la Transfiguración?", "options": ["Moisés y Elías", "David y Salomón", "Abraham e Isaac", "Noé y Daniel"], "correct": 0 },
+            { "book": "PROVERBIOS", "question": "Qué es la sabiduría para los que la alcanzan?", "options": ["Árbol de vida", "Carga pesada", "Un secreto", "Riqueza material"], "correct": 0 },
+            { "book": "SALMOS", "question": "Qué pide el salmista que Dios ponga en su boca en el Salmo 141?", "options": ["Miel", "Guarda", "Palabras de sabiduría", "Un canto"], "correct": 1 },
+            { "book": "MATEO", "question": "Cuál es la última palabra del Evangelio de Mateo?", "options": ["Jesús", "Mundo", "Amén", "Fin"], "correct": 2 },
+            { "book": "JUAN", "question": "Qué le dijo Jesús a la mujer adúltera?", "options": ["Vete y no peques más", "Eres libre", "Te condeno", "Llamad a tu esposo"], "correct": 0 },
+            { "book": "LUCAS", "question": "Quién era la madre de Juan el Bautista?", "options": ["María", "Elisabet", "Ana", "Marta"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Cómo describe Proverbios al corazón alegre?", "options": ["Como medicina", "Como pecado", "Como locura", "Como sueño"], "correct": 0 },
+            { "book": "SALMOS", "question": "A quién llamó Dios 'Varón conforme a su corazón'?", "options": ["Saúl", "Salomón", "David", "Samuel"], "correct": 2 },
+            { "book": "MARCOS", "question": "Quién dijo: 'Verdaderamente este hombre era Hijo de Dios'?", "options": ["Pedro", "El centurión", "Pilato", "Judas"], "correct": 1 },
+            { "book": "MATEO", "question": "Sobre qué roca dijo Jesús que edificaría su iglesia?", "options": ["Sobre el templo", "Sobre la confesión de Pedro", "Sobre la arena", "Sobre la ley"], "correct": 1 },
+            { "book": "JUAN", "question": "En qué fiesta Jesús convirtió el agua en vino?", "options": ["Pascua", "Pentecostés", "Bodas de Caná", "Fiesta de Tabernáculos"], "correct": 2 },
+            { "book": "LUCAS", "question": "Qué parábola habla de un hombre que cayó en manos de ladrones?", "options": ["La oveja perdida", "El buen samaritano", "El sembrador", "El trigo y la cizaña"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Qué es el principio del conocimiento?", "options": ["El estudio", "El temor de Jehová", "La experiencia", "La lectura"], "correct": 1 },
+            { "book": "SALMOS", "question": "Quién escribió el Salmo 90?", "options": ["David", "Salomón", "Moisés", "Asaf"], "correct": 2 },
+            { "book": "MATEO", "question": "Quién era el cobrador de impuestos que se convirtió en apóstol?", "options": ["Lucas", "Mateo", "Juan", "Pedro"], "correct": 1 },
+            { "book": "JUAN", "question": "Qué dijo Jesús que era 'el camino, la verdad y la vida'?", "options": ["La ley", "Él mismo", "La iglesia", "La Biblia"], "correct": 1 },
+            { "book": "LUCAS", "question": "A quién le escribió Lucas sus dos libros?", "options": ["A los judíos", "A Teófilo", "A los romanos", "A Pedro"], "correct": 1 },
+            { "book": "MARCOS", "question": "Cómo se llamaba el jardín donde Jesús oró antes de su muerte?", "options": ["Edén", "Getsemaní", "Olivos", "Betania"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Qué dice Proverbios sobre los labios mentirosos?", "options": ["Son necesarios", "Son abominación a Jehová", "Son sabios", "Son dulces"], "correct": 1 },
+            { "book": "SALMOS", "question": "Cuántos salmos hay en total en la Biblia?", "options": ["100", "150", "119", "200"], "correct": 1 },
+            { "book": "MATEO", "question": "Qué animal usó Jesús para entrar en Jerusalén?", "options": ["Un caballo", "Un camello", "Un pollino de asna", "Un buey"], "correct": 2 },
+            { "book": "JUAN", "question": "A quién le dijo Jesús: 'Apacienta mis ovejas'?", "options": ["A Juan", "A Pedro", "A Santiago", "A Andrés"], "correct": 1 },
+            { "book": "LUCAS", "question": "Quién cantó el 'Magnificat'?", "options": ["Elisabet", "María", "Ana", "Débora"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Qué es la gloria de los jóvenes?", "options": ["Su inteligencia", "Su fuerza", "Su ropa", "Su dinero"], "correct": 1 },
+            { "book": "SALMOS", "question": "Qué dice el Salmo 46 que es Dios?", "options": ["Un juez", "Nuestro amparo y fortaleza", "Un guerrero", "Un rey"], "correct": 1 },
+            { "book": "MARCOS", "question": "Cuál es el evangelio más corto?", "options": ["Mateo", "Marcos", "Lucas", "Juan"], "correct": 1 },
+            { "book": "MATEO", "question": "Cómo se llama el lugar donde Jesús fue crucificado?", "options": ["Getsemaní", "Gólgota", "Betania", "Belén"], "correct": 1 },
+            { "book": "JUAN", "question": "Qué sucede con el que cree en el Hijo según Juan 3:16?", "options": ["Tendrá éxito", "Tendrá vida eterna", "Será famoso", "No sufrirá"], "correct": 1 },
+            { "book": "LUCAS", "question": "Quién fue el profeta que vio al niño Jesús en el templo?", "options": ["Simeón", "Isaías", "Jeremías", "Ezequiel"], "correct": 0 },
+            { "book": "PROVERBIOS", "question": "Qué dice Proverbios sobre el orgullo?", "options": ["Es bueno", "Precede al quebrantamiento", "Es fuerza", "Es sabiduría"], "correct": 1 },
+            { "book": "SALMOS", "question": "Con qué limpia el joven su camino según el Salmo 119?", "options": ["Con agua", "Con guardar la palabra de Dios", "Con sacrificios", "Con oraciones"], "correct": 1 },
+            { "book": "MARCOS", "question": "A quién resucitó Jesús: a la hija de quién?", "options": ["De Zaqueo", "De Jairo", "De Pedro", "De Nicodemo"], "correct": 1 },
+            { "book": "MATEO", "question": "Quiénes eran los padres terrenales de Jesús?", "options": ["Zacarías y Elisabet", "José y María", "Abraham y Sara", "Isaac y Rebeca"], "correct": 1 },
+            { "book": "JUAN", "question": "Qué usó Jesús para sanar al ciego de nacimiento?", "options": ["Agua", "Lodo hecho con saliva", "Aceite", "Palabras solamente"], "correct": 1 },
+            { "book": "LUCAS", "question": "Quién era el compañero de Lucas en sus viajes?", "options": ["Pedro", "Pablo", "Bernabé", "Juan"], "correct": 1 },
+            { "book": "PROVERBIOS", "question": "Qué dice Proverbios sobre el que se apura a enriquecerse?", "options": ["Es inteligente", "No será sin culpa", "Es bendecido", "Será rey"], "correct": 1 },
+            { "book": "SALMOS", "question": "Qué dice el Salmo 100 que hagamos con alegría?", "options": ["Cantad a Jehová", "Servid a Jehová", "Caminad", "Trabajad"], "correct": 1 },
+            { "book": "MARCOS", "question": "Qué le pidió la hija de Herodías a Herodes?", "options": ["Oro", "La cabeza de Juan el Bautista", "Un reino", "Perdón"], "correct": 1 },
+            { "book": "MATEO", "question": "Cuántas Bienaventuranzas hay en el Sermón del Monte?", "options": ["5", "8", "10", "12"], "correct": 1 },
+            { "book": "JUAN", "question": "Cuál es el último milagro de Jesús registrado en Juan?", "options": ["La resurrección de Lázaro", "La pesca milagrosa", "Caminar sobre el mar", "Sanar al ciego"], "correct": 1 }
+        ];
+
+        function BibleTriviaApp() {
+            const [index, setIndex] = useState(0);
+            const [timer, setTimer] = useState(15);
+            const [selected, setSelected] = useState(null);
+            const [showAnswer, setShowAnswer] = useState(false);
+            const [score, setScore] = useState(0);
+            const audioRef = useRef(null);
+
+            const playDing = useCallback(() => {
+                if (audioRef.current) {
+                    audioRef.current.currentTime = 0;
+                    audioRef.current.play().catch(e => console.log("Audio play blocked"));
+                }
+            }, []);
+
+            useEffect(() => {
+                if (timer > 0 && !showAnswer) {
+                    const countdown = setInterval(() => setTimer(prev => prev - 1), 1000);
+                    return () => clearInterval(countdown);
+                } else if (timer === 0 && !showAnswer) {
+                    playDing();
+                    setShowAnswer(true);
+                }
+            }, [timer, showAnswer, playDing]);
+
+            const handleSelect = (idx) => {
+                if (showAnswer) return;
+                playDing();
+                setSelected(idx);
+                setShowAnswer(true);
+                if (idx === QUESTIONS[index].correct) setScore(score + 1);
+            };
+
+            const handleNext = () => {
+                if (index < QUESTIONS.length - 1) {
+                    setIndex(index + 1);
+                    setTimer(15);
+                    setSelected(null);
+                    setShowAnswer(false);
+                }
+            };
+
+            const currentQ = QUESTIONS[index];
+
+            return (
+                <div className="flex flex-col items-center min-h-screen bg-[#FDF6F0] p-4 text-[#B88E4B] relative">
+                    <audio ref={audioRef} src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto" />
+
+                    <h1 className="mt-12 text-5xl md:text-6xl tracking-[0.2em] font-serif uppercase text-center">{currentQ.book}</h1>
+                    
+                    <h2 className="mt-6 text-2xl md:text-3xl font-bold text-center max-w-2xl px-4 leading-tight">
+                        ¿{currentQ.question}?
+                    </h2>
+
+                    <div className="relative flex items-center justify-center w-28 h-28 my-10">
+                        <svg className="absolute w-full h-full -rotate-90">
+                            <circle cx="56" cy="56" r="50" fill="none" stroke="#B88E4B" strokeWidth="1" strokeOpacity="0.2" />
+                            <circle
+                                cx="56" cy="56" r="50"
+                                fill="none" stroke="#B88E4B" strokeWidth="4"
+                                strokeDasharray="314.15"
+                                strokeDashoffset={314.15 - (314.15 * timer) / 15}
+                                className="transition-all duration-1000 ease-linear"
+                            />
+                        </svg>
+                        <div className="flex flex-col items-center">
+                           <div className="w-[2px] h-6 bg-[#B88E4B] mb-1" style={{ transform: `rotate(${(15-timer) * 24}deg)`, transformOrigin: 'bottom' }}></div>
+                           <span className="text-2xl font-mono">{timer}</span>
+                        </div>
+                    </div>
+
+                    <div className="bg-[#E6D5C7] rounded-[40px] p-6 md:p-8 w-full max-w-lg shadow-sm">
+                        <div className="space-y-4">
+                            {currentQ.options.map((option, idx) => {
+                                let color = "bg-[#B88E4B]";
+                                if (showAnswer) {
+                                    if (idx === currentQ.correct) color = "bg-green-700";
+                                    else if (idx === selected) color = "bg-red-600 shadow-lg scale-95";
+                                }
+                                return (
+                                    <button
+                                        key={idx}
+                                        onClick={() => handleSelect(idx)}
+                                        className={`w-full py-4 px-6 rounded-full text-left text-white text-lg md:text-xl transition-all shadow-md active:scale-95 ${color}`}
+                                    >
+                                        {String.fromCharCode(65 + idx)}. {option}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    <div className="h-24 mt-6 flex items-center">
+                        {showAnswer && (
+                            <button
+                                onClick={handleNext}
+                                className="px-16 py-3 border-2 border-[#B88E4B] rounded-full text-2xl font-serif hover:bg-[#B88E4B] hover:text-white transition-colors"
+                            >
+                                Siguiente
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="mt-auto mb-6 md:absolute md:bottom-10 md:right-10 text-right">
+                        <p className="text-[#B88E4B] font-serif text-sm opacity-80 uppercase tracking-widest">Presentado por:</p>
+                        <p className="text-[#B88E4B] font-serif font-bold text-2xl">Lini Torres</p>
+                        <p className="text-[#B88E4B] text-xs italic opacity-60">Trivia Bíblica</p>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<BibleTriviaApp />);
+    </script>
+</body>
+</html>
